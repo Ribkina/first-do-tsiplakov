@@ -1,3 +1,10 @@
+name: First CI Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
 name: CodeQL
 
 on:
