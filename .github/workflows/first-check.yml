@@ -1,14 +1,38 @@
-import argparse
-import sys
+name: CodeQL
 
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '30 5 * * 1'
 
-parser = argparse.ArgumentParser(description="Demonstrate a CI pass or failure.")
-parser.add_argument("--x", type=int, choices=(0, 1), default=1)
-arguments = parser.parse_args()
+jobs:
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
 
-if arguments.x == 1:
-    print("Проверка пройдена: x равно 1.")
-    sys.exit(0)
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript]
 
-print("Проверка не пройдена: ожидалось x = 1, получено 0.")
-sys.exit(1)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v4
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
