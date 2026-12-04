@@ -8,9 +8,6 @@ on:
   schedule:
     - cron: '30 5 * * 1'
 
-matrix:
-  language: [python]
-
 jobs:
   analyze:
     name: Analyze
@@ -23,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript]
+        language: [python]
 
     steps:
       - name: Checkout repository
@@ -33,6 +30,6 @@ jobs:
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
-          
+
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
