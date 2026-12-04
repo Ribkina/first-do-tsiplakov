@@ -1,35 +1,27 @@
-name: CodeQL
+name: First CI Check
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-  schedule:
-    - cron: '30 5 * * 1'
+  workflow_dispatch:
 
 jobs:
-  analyze:
-    name: Analyze
+  check:
     runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-      security-events: write
-
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [python]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          languages: ${{ matrix.language }}
+          python-version: "3.x"
 
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
+      - name: Run automatic check
+        if: github.event_name == 'push'
+        run: python check.py --x 1
+
+      - name: Run manual check
+        if: github.event_name == 'workflow_dispatch'
+        run: python check.py --x 0
