@@ -8,6 +8,9 @@ on:
   schedule:
     - cron: '30 5 * * 1'
 
+matrix:
+  language: [python]
+
 jobs:
   analyze:
     name: Analyze
